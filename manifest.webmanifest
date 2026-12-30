@@ -1,0 +1,48 @@
+{
+ "id": "./",
+ "name": "Qué falta en casa",
+ "short_name": "Qué falta",
+ "description": "Lista de supermercado y stock del hogar",
+ "lang": "es",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#c4e3b5",
+ "theme_color": "#2c6638",
+ "icons": [
+  {
+   "src": "icons/icono-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/icono-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "share_target": {
+  "action": "./compartir",
+  "method": "POST",
+  "enctype": "multipart/form-data",
+  "params": {
+   "files": [
+    {
+     "name": "archivos",
+     "accept": [
+      "application/pdf",
+      ".pdf",
+      "image/*"
+     ]
+    }
+   ]
+  }
+ }
+}

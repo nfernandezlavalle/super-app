@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Qué falta en casa</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Lista de supermercado y stock del hogar que se instala en el celular. Los datos quedan en tu teléfono.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; connect-src 'self' https://api.anthropic.com; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#2c6638"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icono-192.png"><link rel="apple-touch-icon" href="icons/apple.png">
+<meta name="apple-mobile-web-app-title" content="Qué falta">
+<style>
+@font-face{font-family:Tinos;font-weight:400;font-display:swap;src:url(vendor/tinos-latin-400-normal.woff2)}@font-face{font-family:Tinos;font-weight:700;font-display:swap;src:url(vendor/tinos-latin-700-normal.woff2)}
+:root{color-scheme:light dark;--bg:light-dark(#c4e3b5,#10291a);--shade:light-dark(#2f6b3a2b,#8fd19a1c);--head:light-dark(#2c6638,#0b1f13);--card:light-dark(#fffefa,#1b3a26);--ink:light-dark(#1c3323,#eef6ea);--mut:light-dark(#4a6350,#b3cdb6);--beet:light-dark(#2c6638,#3f8a50);--act:light-dark(#2c6638,#9bdba6);--on:#fff;--ban:#ffdf70;--red:light-dark(#b8293c,#ff9a9f);--ok:light-dark(#5f9a35,#a5cf6a);--soft:light-dark(#e3f1da,#2b5237)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.4 Tinos,'Times New Roman',Times,serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0;font-weight:700}h2{font-size:20px;margin:20px 0 8px}h3{font-size:15px}p{margin:6px 0}ul{list-style:none;margin:0;padding:0}
+.w{max-width:480px;margin:auto;padding-inline:14px}.mut{color:var(--mut);font-size:14px}
+button,select,input,textarea{font:inherit;color:inherit}input,select,textarea{font-size:16px;font-weight:400;background:var(--card);border:1px solid var(--soft);border-radius:14px;padding:9px 13px;min-height:44px;width:100%}
+button{min-height:40px;border:0;border-radius:20px;padding:6px 14px;background:var(--soft);font-weight:700;cursor:pointer}button.p{background:var(--beet);color:var(--on)}button.y{background:var(--ban);color:#1c3323}button:disabled{opacity:.5}
+:focus-visible{outline:2px solid var(--act);outline-offset:2px}a{color:inherit}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.g{flex:1}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{position:sticky;top:0;z-index:3;background:var(--head);color:#fff;padding:calc(12px + env(safe-area-inset-top,0px)) 0 9px;--claude-color:#fff}header .w{display:flex;align-items:center;gap:10px}header h1{font-size:25px}#sum{margin:1px 0 0;font-size:14px;color:#dcefd6}
+#tabs{position:fixed;inset:auto 0 0;z-index:4;background:var(--card);box-shadow:0 -4px 18px #1c332326;padding-bottom:env(safe-area-inset-bottom,0px)}#tabs .w{display:flex}
+#tabs a{flex:1;display:grid;justify-items:center;gap:1px;padding:7px 0 6px;text-decoration:none;font-size:14px;font-weight:700;color:var(--mut);position:relative}#tabs svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#tabs a[aria-current]{color:var(--act)}
+#bdg{position:absolute;top:3px;left:calc(50% + 6px);background:var(--red);color:light-dark(#fff,#2a1922);font-size:14px;line-height:18px;min-width:18px;padding:0 5px;border-radius:9px;text-align:center}
+#msg{position:fixed;left:14px;right:14px;bottom:calc(74px + env(safe-area-inset-bottom,0px));max-width:452px;margin:auto;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:14px;z-index:5}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--shade);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22250%22 height=%22250%22%3E%3Cpath transform=%22translate(12 10) rotate(-12 24 24)%22 d=%22M20 14c-4-6-16-3-15 9 1 11 8 17 13 14 2-1 3-1 5 0 5 3 12-3 13-14C37 11 25 8 21 14zM20 12c0-5 3-8 7-9 0 5-3 8-7 9z%22/%3E%3Cpath transform=%22translate(96 14) rotate(8 24 24)%22 d=%22M8 14 14 4h16l6 10v36H8zM8 14h28v3H8z%22/%3E%3Cpath transform=%22translate(182 8) rotate(-6 24 24)%22 d=%22M14 3h8v12c0 4 6 7 6 14v26H8V29c0-7 6-10 6-14z%22/%3E%3Cpath transform=%22translate(18 92) rotate(0 24 24)%22 d=%22M4 4h7l3 7h36l-6 24H18zM20 39a5 5 0 1 0 .1 0zM40 39a5 5 0 1 0 .1 0z%22/%3E%3Cpath transform=%22translate(112 104) rotate(10 24 24)%22 d=%22M6 4c0 24 14 38 40 36 3 0 4 5 0 6C16 52-2 30 1 5z%22/%3E%3Cpath transform=%22translate(200 92) rotate(14 24 24)%22 d=%22M20 14c10-5 16 3 10 11L6 52c-2 2-5 0-4-3zM27 13c0-6 1-9 3-12 2 4 2 8 1 11 3-4 6-6 10-7-1 5-4 8-9 11z%22/%3E%3Cpath transform=%22translate(14 182) rotate(-5 24 24)%22 d=%22M4 34 44 8c6 5 8 14 8 26zM4 38h48v14H4z%22/%3E%3Cpath transform=%22translate(98 190) rotate(-10 24 24)%22 d=%22M4 22C16 4 36 6 46 20L58 9v28L46 26C36 40 16 40 4 22z%22/%3E%3Cpath transform=%22translate(186 182) rotate(12 24 24)%22 d=%22M20 3c9 0 16 15 16 26S30 46 20 46 4 40 4 29 11 3 20 3z%22/%3E%3C/svg%3E") 0 0/250px;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22250%22 height=%22250%22%3E%3Cpath transform=%22translate(12 10) rotate(-12 24 24)%22 d=%22M20 14c-4-6-16-3-15 9 1 11 8 17 13 14 2-1 3-1 5 0 5 3 12-3 13-14C37 11 25 8 21 14zM20 12c0-5 3-8 7-9 0 5-3 8-7 9z%22/%3E%3Cpath transform=%22translate(96 14) rotate(8 24 24)%22 d=%22M8 14 14 4h16l6 10v36H8zM8 14h28v3H8z%22/%3E%3Cpath transform=%22translate(182 8) rotate(-6 24 24)%22 d=%22M14 3h8v12c0 4 6 7 6 14v26H8V29c0-7 6-10 6-14z%22/%3E%3Cpath transform=%22translate(18 92) rotate(0 24 24)%22 d=%22M4 4h7l3 7h36l-6 24H18zM20 39a5 5 0 1 0 .1 0zM40 39a5 5 0 1 0 .1 0z%22/%3E%3Cpath transform=%22translate(112 104) rotate(10 24 24)%22 d=%22M6 4c0 24 14 38 40 36 3 0 4 5 0 6C16 52-2 30 1 5z%22/%3E%3Cpath transform=%22translate(200 92) rotate(14 24 24)%22 d=%22M20 14c10-5 16 3 10 11L6 52c-2 2-5 0-4-3zM27 13c0-6 1-9 3-12 2 4 2 8 1 11 3-4 6-6 10-7-1 5-4 8-9 11z%22/%3E%3Cpath transform=%22translate(14 182) rotate(-5 24 24)%22 d=%22M4 34 44 8c6 5 8 14 8 26zM4 38h48v14H4z%22/%3E%3Cpath transform=%22translate(98 190) rotate(-10 24 24)%22 d=%22M4 22C16 4 36 6 46 20L58 9v28L46 26C36 40 16 40 4 22z%22/%3E%3Cpath transform=%22translate(186 182) rotate(12 24 24)%22 d=%22M20 3c9 0 16 15 16 26S30 46 20 46 4 40 4 29 11 3 20 3z%22/%3E%3C/svg%3E") 0 0/250px}
+main{padding-top:12px;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+</style>
+<header><div class="w"><div class="g"><h1>Qué falta en casa</h1><p id="sum">Abriendo tu despensa…</p></div><button id="cfg" aria-label="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5"/></svg></button></div></header>
+<main class="w">
+<style>
+.card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;background:var(--card);border-radius:18px;padding:9px 11px;margin-bottom:8px}.card:has(.ck){grid-template-columns:auto auto minmax(0,1fr)}
+.ic{width:38px;height:38px;border-radius:13px;background:var(--soft);display:grid;place-items:center;font-size:21px;line-height:1}
+.nm{display:block;background:none;text-align:left;padding:0;min-height:22px;border-radius:4px;width:100%;font-size:17px;font-weight:700;line-height:1.3}.tx small,.jl{display:block;color:var(--mut);font-size:14px;line-height:1.35}
+.act{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;align-items:center;padding-left:48px}.card:has(.ck) .act{padding-left:0}
+.st{display:flex;align-items:center;background:var(--soft);border-radius:20px}.st button{width:40px;padding:0;font-size:19px;background:none}.st output{min-width:68px;text-align:center;font-weight:700}
+.rm,.no{background:none;color:var(--red);padding-inline:10px}.no{color:var(--mut);font-size:14px;font-weight:400;padding-inline:4px}
+.ck{width:28px;height:28px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--mut);background:none;color:transparent;position:relative}.ck::after{content:"";position:absolute;inset:-9px}.ck[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:light-dark(#fff,#1c0f16)}.done .nm{text-decoration:line-through}.done .ic,.done .tx{opacity:.55}
+.empty+.empty,div>.empty{margin-top:8px}.empty{color:var(--mut);background:var(--card);border-radius:18px;padding:16px}.h{display:flex;justify-content:space-between;align-items:center;margin:20px 0 8px}.h h2{margin:0}
+#cfg{background:none;color:#fff;width:44px;height:44px;padding:0;display:grid;place-items:center}#cfg svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}#cfgd section{background:var(--card);border-radius:18px;padding:12px 14px;margin:10px 0}
+#mic{width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center}#mic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#mic[aria-pressed=true]{background:var(--red);color:light-dark(#fff,#2a1015);animation:pu 1.4s infinite}@keyframes pu{50%{box-shadow:0 0 0 7px #b8293c44}}
+#add{flex-wrap:nowrap}#voz{background:var(--card);border-radius:18px;padding:13px 14px;margin-top:10px}#vz-t{font-size:17px}#vz-h{color:var(--mut);font-style:italic}#vz-h:empty{display:none}#vz-l li{padding:2px 0}#voz .row{margin-top:8px}
+.bar{height:5px;border-radius:4px;background:var(--soft);overflow:hidden;margin-top:5px;max-width:200px}.bar i{display:block;height:100%;background:var(--ok)}.bar.lo i{background:var(--red)}
+.it{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;background:var(--card);border-radius:18px;padding:10px 12px;margin-bottom:8px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}.chips button{flex:none;background:var(--card)}.chips [aria-pressed=true]{background:var(--beet);color:var(--on)}
+details{margin-top:8px}summary{cursor:pointer;min-height:44px;padding:11px 0;font-weight:700}#d-compras details{background:var(--card);border-radius:18px;padding:0 13px;margin-bottom:8px}#d-compras details[open]{padding-bottom:12px}
+dialog{border:0;border-radius:24px 24px 0 0;margin:auto auto 0;background:var(--bg);color:var(--ink);width:100%;max-width:480px;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:90dvh;overflow:auto}dialog::backdrop{background:#0b1f1399}
+.big{font-size:26px;font-weight:700;line-height:1}.f{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;align-items:end}label{font-weight:700;display:block}.f label{font-size:14px}
+.hist{display:flex;align-items:flex-end;gap:3px;height:60px;margin:12px 0 2px}.hist i{flex:1;background:var(--beet);border-radius:4px 4px 0 0;min-height:0}
+.drop{background:var(--ban);color:#1c3323;border-radius:22px;padding:24px 18px;text-align:center;display:block;cursor:pointer;margin:10px 0}.drop b{font-size:18px;font-weight:700;display:block}.drop span{font-weight:400}.drop input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}.drop:focus-within{outline:2px solid var(--beet)}
+.th{display:flex;gap:6px;overflow-x:auto;padding:6px 0}.th img{height:76px;border-radius:12px;flex:none}
+.rv{display:grid;grid-template-columns:28px minmax(0,1fr) 72px 58px;gap:8px;align-items:center;background:var(--card);border-radius:16px;padding:8px 11px;margin-bottom:6px}.rv input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--beet)}.rv input:not([type=checkbox]){background:var(--bg)}
+</style>
+<section id="v-falta">
+<form id="add" class="row"><label for="addt" class="g"><input id="addt" placeholder="Agregar a la lista" aria-label="Agregar algo a la lista" autocomplete="off"></label><button type="button" id="mic" class="p" aria-label="Agregar por voz" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><button class="p">Agregar</button></form>
+<div id="voz" role="status" hidden><b id="vz-t"></b><p id="vz-h"></p><ul id="vz-l"></ul><div class="row"><button type="button" class="p" id="vz-ok">Listo</button><button type="button" class="s" id="vz-no">Cancelar</button><button type="button" class="s" id="vz-u">Deshacer</button><button type="button" class="s" id="vz-x">Cerrar</button></div></div>
+<h2>Comprar ahora</h2><ul id="d-list"></ul><div class="row" id="lact"></div>
+<div class="h"><h2>Sugerencias</h2><span id="sh"></span></div><ul id="d-sug"></ul>
+<div id="d-falta"></div></section>
+<section id="v-stock" hidden><div class="row"><label for="q" class="g"><input id="q" placeholder="Buscar producto" aria-label="Buscar producto"></label><button id="newp">Producto nuevo</button></div><div id="pl" class="chips"></div><div id="d-stock"></div></section>
+<section id="v-escanear" hidden>
+<h2>Mostrame qué hay</h2><p class="mut">Abrí la puerta, sacá fotos o un video corto y lento de un lugar a la vez. Con tu clave de Claude (en Ajustes) reconoce los productos y vos confirmás. Sin clave, contá a mano.</p>
+<div id="pl2" class="chips"></div>
+<label class="drop"><input type="file" id="cam" accept="image/*,video/*" multiple><b>Sacar foto o video</b><span>o elegir de la galería</span></label>
+<button class="s" id="man">Contar a mano</button><div id="th" class="th"></div><div class="row"><button class="p" id="go" hidden>Reconocer productos</button><button id="clr" hidden>Empezar de nuevo</button></div>
+<p id="scanmsg" role="status"></p><div id="d-rev"></div></section>
+<section id="v-compras" hidden>
+<div class="row"><button class="p" id="sync">Importar boletas de Jumbo</button><input type="file" id="pdfs" accept="application/pdf,.pdf" multiple hidden><button id="other">Cargar Uber Eats u otra</button></div><p id="syncmsg" class="mut" role="status">Son los PDF “pdf_boleta” que Jumbo adjunta en el correo “Vamos en camino”. Podés elegir varios.</p>
+<div id="oth" hidden><h2>Compra de Uber Eats u otro súper</h2><p class="mut">Subí capturas del detalle del pedido o una foto de la boleta, o pegá el texto.</p>
+<label class="drop" style="padding:16px"><input type="file" id="shots" accept="image/*" multiple><b style="font-size:16px">Elegir capturas</b><span id="shotn">Ninguna elegida</span></label>
+<textarea id="otx" rows="4" placeholder="O pegá acá el detalle del pedido" aria-label="Texto del pedido"></textarea><div class="row" style="margin-top:8px"><button class="p" id="ogo">Leer compra</button></div><p id="omsg" role="status"></p><div id="d-imp"></div></div>
+<div id="d-compras"></div></section>
+</main>
+<nav id="tabs" aria-label="Secciones"><div class="w"><a href="#falta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h15l-1.5 9h-12L4.5 3H2M9 20.5h.01M16 20.5h.01"/></svg>Lista<span id="bdg" hidden></span></a><a href="#stock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20H6zM6 10h12M9 5v2M9 13v4"/></svg>Stock</a><a href="#escanear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg>Escanear</a><a href="#compras"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.5h12V21l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Compras</a></div></nav>
+<dialog id="dlg"></dialog><dialog id="cfgd"></dialog><div id="msg" role="status" hidden></div>
+<script src="catalogo.js"></script>
+<script src="reglas.js"></script>
+<script src="local.js"></script>
+<script src="model.js"></script>
+<script src="dictado.js"></script>
+<script src="app.js"></script>
+<script src="ajustes.js"></script>
+</body></html>
