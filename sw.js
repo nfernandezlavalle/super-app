@@ -1,6 +1,6 @@
 // Funciona sin internet, recibe archivos compartidos y revisa sugerencias en segundo plano (Android).
 importScripts('model.js');
-const V = 'qf-2', FILES = ['./', 'index.html', 'app.js', 'ajustes.js', 'local.js', 'model.js', 'dictado.js', 'reglas.js', 'nube.js', 'vendor/firebase.js', 'catalogo.js', 'manifest.webmanifest', 'vendor/pdf.min.js', 'vendor/pdf.worker.min.js', 'vendor/tinos-latin-400-normal.woff2', 'vendor/tinos-latin-700-normal.woff2', 'icons/icono-192.png', 'icons/apple.png'];
+const V = 'qf-3', FILES = ['./', 'index.html', 'app.js', 'ajustes.js', 'local.js', 'model.js', 'dictado.js', 'reglas.js', 'nube.js', 'vendor/firebase.js', 'catalogo.js', 'manifest.webmanifest', 'vendor/pdf.min.js', 'vendor/pdf.worker.min.js', 'vendor/quicksand-latin-500-normal.woff2', 'vendor/quicksand-latin-700-normal.woff2', 'vendor/asap-latin-600-normal.woff2', 'icons/icono-192.png', 'icons/apple.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil((async () => { for (const k of await caches.keys()) if (k.startsWith('qf-') && k !== V) await caches.delete(k); await self.clients.claim(); })()));
 self.addEventListener('fetch', e => {

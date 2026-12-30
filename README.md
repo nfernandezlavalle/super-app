@@ -39,4 +39,4 @@ Al cambiar archivos, subí el número de versión `V` en `sw.js`.
 
 ## Componentes de terceros
 
-[PDF.js](https://github.com/mozilla/pdf.js) y [Firebase JS SDK](https://github.com/firebase/firebase-js-sdk) (Apache 2.0) y la tipografía Tinos (SIL OFL 1.1), en `vendor/`.
+[PDF.js](https://github.com/mozilla/pdf.js) y [Firebase JS SDK](https://github.com/firebase/firebase-js-sdk) (Apache 2.0) y las tipografías Asap y Quicksand (SIL OFL 1.1), en `vendor/`.
