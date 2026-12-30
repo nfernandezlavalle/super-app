@@ -6,13 +6,15 @@
   const copy = v => JSON.parse(JSON.stringify(v));
   const snap = c => { const pre = c + '/', docs = [...mem].filter(([k]) => k.startsWith(pre)).map(([k, v]) => ({ id: k.slice(pre.length), exists: true, data: () => copy(v) })); return { docs, size: docs.length, empty: !docs.length, metadata: { fromCache: false } }; };
   const fire = p => { const c = p && p.split('/')[0]; subs.forEach(s => (!c || s.c === c) && s.f(snap(s.c))); };
-  async function write(entries) { // [[ruta, dato | null]]
+  // Escribe en el teléfono y, si hay cuenta de la casa, también manda el cambio
+  async function write(entries) { await apply(entries); window.Nube?.push(entries); }
+  async function apply(entries) { // [[ruta, dato | null]]
     const t = idb.transaction('docs', 'readwrite'), st = t.objectStore('docs'); entries.forEach(([k, v]) => v === null ? st.delete(k) : st.put(v, k)); await done(t);
     entries.forEach(([k, v]) => v === null ? mem.delete(k) : mem.set(k, v)); if (entries.length === 1) fire(entries[0][0]); else fire(); ch && ch.postMessage(1);
   }
   const merge = (a, b) => { for (const k in b) a[k] = b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) ? merge(a[k] && typeof a[k] === 'object' ? { ...a[k] } : {}, b[k]) : b[k]; return a; };
   const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-  const doc = p => ({ id: p.split('/').pop(), path: p, set: d => write([[p, copy(d)]]), update: async d => { if (!mem.has(p)) throw { code: 'invalid_argument' }; await write([[p, merge(copy(mem.get(p)), copy(d))]]); }, delete: () => write([[p, null]]) });
+  const doc = p => ({ id: p.split('/').pop(), path: p, set: d => write([[p, copy(d)]]), update: async d => { if (!mem.has(p)) throw { code: 'invalid_argument' }; await write([[p, merge(copy(mem.get(p)), copy(d)), copy(d)]]); }, delete: () => write([[p, null]]) });
   const db = { doc, collection: c => ({ doc: i => doc(c + '/' + (i || id())), add: async d => { const r = doc(c + '/' + id()); await r.set(d); return r; }, onSnapshot: f => { const s = { c, f }; subs.push(s); setTimeout(() => f(snap(c))); return () => subs.splice(subs.indexOf(s), 1); } }) };
   async function reload() { const t = idb.transaction('docs'), s = t.objectStore('docs'), k = s.getAllKeys(), v = s.getAll(); await done(t); mem.clear(); k.result.forEach((x, i) => mem.set(x, v.result[i])); }
   const ready = (async () => {
@@ -38,7 +40,7 @@
   window.claude = { use: async n => n === 'db' ? ready : n === 'sample' && getKey() ? sample : null };
 
   window.Local = {
-    ready, getKey, setKey: k => { try { k ? localStorage.setItem('qf_clave', k) : localStorage.removeItem('qf_clave'); return true; } catch { return false; } },
+    ready, apply, all: () => mem, getKey, setKey: k => { try { k ? localStorage.setItem('qf_clave', k) : localStorage.removeItem('qf_clave'); return true; } catch { return false; } },
     export: () => ({ app: 'que-falta-en-casa', version: 1, fecha: new Date().toISOString(), docs: Object.fromEntries([...mem].filter(([k]) => /^(products|orders|list)\//.test(k))) }),
     async import(j) {
       if (j?.app !== 'que-falta-en-casa' || !j.docs || typeof j.docs !== 'object') throw Error('formato');

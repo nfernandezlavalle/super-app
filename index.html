@@ -3,7 +3,7 @@
 <title>Qué falta en casa</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Lista de supermercado y stock del hogar que se instala en el celular. Los datos quedan en tu teléfono.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; connect-src 'self' https://api.anthropic.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; connect-src 'self' https://api.anthropic.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#2c6638"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icono-192.png"><link rel="apple-touch-icon" href="icons/apple.png">
 <meta name="apple-mobile-web-app-title" content="Qué falta">
 <style>
@@ -82,5 +82,6 @@ dialog{border:0;border-radius:24px 24px 0 0;margin:auto auto 0;background:var(--
 <script src="model.js"></script>
 <script src="dictado.js"></script>
 <script src="app.js"></script>
+<script src="nube.js"></script>
 <script src="ajustes.js"></script>
 </body></html>

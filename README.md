@@ -18,14 +18,18 @@ Después funciona sin internet, salvo el reconocimiento de fotos.
 
 ## Privacidad
 
-No hay servidor ni cuentas. Los datos quedan en el teléfono de cada persona y este repositorio no contiene datos de nadie. Hay dos excepciones, ambas opcionales: las fotos y los textos que se analizan con la clave propia van a la API de Anthropic, y el dictado puede usar el servicio de voz del navegador.
+Los datos quedan en el teléfono de cada persona y este repositorio no contiene datos de nadie. Hay tres excepciones, todas opcionales: la cuenta de la casa guarda los datos en Firebase (Google) para compartirlos; las fotos y los textos que se analizan con la clave propia van a la API de Anthropic, y el dictado puede usar el servicio de voz del navegador.
 
-Los teléfonos no se sincronizan entre sí. Para pasar los datos a otro, usá Ajustes → Copia de seguridad.
+Sin la cuenta, los teléfonos no se sincronizan entre sí. Para pasar los datos a otro, usá Ajustes → Copia de seguridad.
 
 ## Límites
 
 - Los avisos con la app cerrada solo funcionan en Android con Chrome y la app instalada. En iPhone, las sugerencias se ven al abrirla.
 - Las boletas se eligen a mano. En Android también se pueden compartir desde el correo a la app.
+
+## Cuenta de la casa
+
+Los teléfonos que entran con el mismo mail en Ajustes comparten los datos. La cuenta se crea en la consola de Firebase, no desde la app. La configuración en `nube.js` es pública por diseño: el acceso lo limitan la clave y las reglas de Firestore, que admiten un único usuario. Para otra casa, copiá el repositorio, creá tu proyecto de Firebase y cambiá `CONFIG`.
 
 ## Publicar
 
@@ -35,4 +39,4 @@ Al cambiar archivos, subí el número de versión `V` en `sw.js`.
 
 ## Componentes de terceros
 
-[PDF.js](https://github.com/mozilla/pdf.js) (Apache 2.0) y la tipografía Tinos (SIL OFL 1.1), en `vendor/`.
+[PDF.js](https://github.com/mozilla/pdf.js) y [Firebase JS SDK](https://github.com/firebase/firebase-js-sdk) (Apache 2.0) y la tipografía Tinos (SIL OFL 1.1), en `vendor/`.
