@@ -1,8 +1,8 @@
 {
  "id": "./",
- "name": "Qué falta en casa",
- "short_name": "Qué falta",
- "description": "Lista de supermercado y stock del hogar",
+ "name": "Belugos - Super App",
+ "short_name": "Belugos",
+ "description": "Una app para organizar nuestras compras",
  "lang": "es",
  "start_url": "./",
  "scope": "./",

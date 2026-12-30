@@ -1,4 +1,4 @@
-# Qué falta en casa
+# Belugos - Super App
 
 Lista de supermercado y stock del hogar que se instala en el celular como una app. Calcula cuánto dura cada producto y sugiere qué reponer.
 
