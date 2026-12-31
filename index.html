@@ -41,6 +41,7 @@ main{padding-top:12px;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px)
 .ck{width:28px;height:28px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--mut);background:none;color:transparent;position:relative}.ck::after{content:"";position:absolute;inset:-9px}.ck[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:light-dark(#fff,#1c0f16)}.done .nm{text-decoration:line-through}.done .ic,.done .tx{opacity:.55}
 .empty+.empty,div>.empty{margin-top:8px}.empty{color:var(--mut);background:var(--card);border-radius:18px;padding:16px}.h{gap:12px;display:flex;justify-content:space-between;align-items:center;margin:20px 0 8px}.h h2{margin:0}
 #cfg{background:none;color:#fff;width:44px;height:44px;padding:0;display:grid;place-items:center}#cfg svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}#cfgd section{background:var(--card);border-radius:18px;padding:12px 14px;margin:10px 0}
+#scanmsg{font-weight:700;margin:10px 0;scroll-margin-top:84px}
 #mic{width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center}#mic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#mic[aria-pressed=true]{background:var(--red);color:light-dark(#fff,#2a1015);animation:pu 1.4s infinite}@keyframes pu{50%{box-shadow:0 0 0 7px #b8293c44}}
 #add{flex-wrap:nowrap}#voz{background:var(--card);border-radius:18px;padding:13px 14px;margin-top:10px}#vz-t{font-size:17px}#vz-h{color:var(--mut);font-style:italic}#vz-h:empty{display:none}#vz-l li{padding:2px 0}#voz .row{margin-top:8px}
 .bar{height:5px;border-radius:4px;background:var(--soft);overflow:hidden;margin-top:5px;max-width:200px}.bar i{display:block;height:100%;background:var(--ok)}.bar.lo i{background:var(--red)}
@@ -65,8 +66,8 @@ dialog{border:0;border-radius:24px 24px 0 0;margin:auto auto 0;background:var(--
 <h2>Mostrame qué hay</h2><p class="mut">Abrí la puerta, sacá fotos o un video corto y lento de un lugar a la vez. Con tu clave de Claude (en Ajustes) reconoce los productos y vos confirmás. Sin clave, contá a mano.</p>
 <div id="pl2" class="chips"></div>
 <label class="drop"><input type="file" id="cam" accept="image/*,video/*" multiple><b>Sacar foto o video</b><span>o elegir de la galería</span></label>
-<button class="s" id="man">Contar a mano</button><div id="th" class="th"></div><div class="row"><button class="p" id="go" hidden>Reconocer productos</button><button id="clr" hidden>Empezar de nuevo</button></div>
-<p id="scanmsg" role="status"></p><div id="d-rev"></div></section>
+<button class="s" id="man">Contar a mano</button><div id="th" class="th"></div><div class="row"><button class="p" id="go" hidden>Volver a reconocer</button><button id="clr" hidden>Empezar de nuevo</button></div>
+<div id="scanmsg" role="status"></div><div id="d-rev"></div></section>
 <section id="v-compras" hidden>
 <div class="row"><button class="p" id="sync">Importar boletas de Jumbo</button><input type="file" id="pdfs" accept="application/pdf,.pdf" multiple hidden><button id="other">Cargar Uber Eats u otra</button></div><p id="syncmsg" class="mut" role="status">Son los PDF “pdf_boleta” que Jumbo adjunta en el correo “Vamos en camino”. Podés elegir varios.</p>
 <div id="oth" hidden><h2>Compra de Uber Eats u otro súper</h2><p class="mut">Subí capturas del detalle del pedido o una foto de la boleta, o pegá el texto.</p>

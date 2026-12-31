@@ -136,12 +136,16 @@ async function frames(f, max) {
   } finally { URL.revokeObjectURL(u); }
 }
 async function maxImg() { try { return (await sample.limits()).images?.maxCount || 0; } catch { return 0; } }
+function needKey() { // sin clave no hay reconocimiento: se dice antes de sacar la foto y queda en pantalla
+  const m = $('scanmsg'), mk = (t, c, f) => { const b = document.createElement('button'); b.type = 'button'; b.className = c; b.textContent = t; b.onclick = f; return b; }, d = document.createElement('div'); d.className = 'row'; d.style.marginTop = '8px';
+  d.append(mk('Contar a mano', 'p', () => { m.textContent = ''; manual(); $('d-rev').scrollIntoView({ block: 'start' }); }), mk('Cargar clave', 's', () => $('cfg').click())); m.textContent = 'La app todavía no puede reconocer fotos en este teléfono: falta cargar una clave de Claude. Mientras tanto podés contar a mano.'; m.append(d); m.scrollIntoView({ block: 'center' });
+}
 async function pick(files) {
-  if (!sample) return toast('Para reconocer fotos cargá tu clave de Claude en Ajustes. Sin clave podés contar a mano.');
+  if (!sample) return needKey();
   const max = await maxImg(); if (!max) return $('scanmsg').textContent = 'No puedo enviar imágenes ahora.';
   let bad = 0; const vids = files.filter(f => f.type.startsWith('video')).length;
   for (const f of files) { const room = max - S.files.length; if (room <= 0) break; try { f.type.startsWith('video') ? S.files.push(...await frames(f, Math.max(1, Math.floor(room / vids)))) : S.files.push(await photo(f)); } catch { bad++; } }
-  $('scanmsg').textContent = bad ? `No pude abrir ${bad === 1 ? 'un archivo' : bad + ' archivos'}. Probá con fotos.` : S.files.length >= max ? `Se usan hasta ${max} imágenes por vez.` : ''; thumbs();
+  $('scanmsg').textContent = bad ? `No pude abrir ${bad === 1 ? 'un archivo' : bad + ' archivos'}. Probá con fotos.` : S.files.length >= max ? `Se usan hasta ${max} imágenes por vez.` : ''; thumbs(); if (S.files.length) scan();
 }
 let urls = []; function thumbs() { urls.forEach(URL.revokeObjectURL); urls = S.files.map(f => URL.createObjectURL(f)); $('th').innerHTML = urls.map((u, i) => `<img src="${u}" alt="Imagen ${i + 1}">`).join(''); $('go').hidden = !S.files.length; $('clr').hidden = !S.files.length && !S.review; }
 const catalog = () => S.products.filter(p => !p.off).map(p => `${p.id} | ${p.name} | ${p.unit} | ${PL[p.place]}`).join('\n');
@@ -157,9 +161,9 @@ Reglas: usá el id del catálogo si el producto corresponde, y expresá qty en l
 Respondé solo JSON: [{"id":"huevos","name":"Huevos","unit":"un","place":"heladera","qty":8,"sure":true,"note":""}]`, { images: S.files, cache: false });
     const items = clean(r), seen = new Set(items.map(i => i.id));
     S.review = { place: S.scanPlace, items, miss: S.F.rows.filter(x => x.p.place === S.scanPlace && x.state !== 'off' && x.known && !x.stale && x.stock > .15 * x.full && !seen.has(x.id)).map(x => ({ id: x.id, name: x.p.name, on: false })) };
-    $('scanmsg').textContent = items.length ? '' : 'No reconocí productos. Probá con más luz o más cerca.';
+    $('scanmsg').textContent = items.length ? 'Falta un paso: revisá las cantidades y tocá “Guardar stock”, abajo.' : 'No reconocí productos. Probá con más luz o más cerca.';
   } catch (e) { $('scanmsg').textContent = errTxt(e); }
-  busy = false; $('go').disabled = false; vRev(true); thumbs();
+  busy = false; $('go').disabled = false; vRev(true); thumbs(); if (S.review?.items.length) $('scanmsg').scrollIntoView({ block: 'start', behavior: 'smooth' });
 }
 const rvRow = (x, i, k) => `<div class="rv"><input type="checkbox" id="${k}c${i}" ${x.on ? 'checked' : ''} aria-label="Incluir ${esc(x.name)}"><label for="${k}c${i}">${icon(x.id, x.name, x.place)} ${esc(x.name)}${x.id ? '' : ' <span class="mut">(nuevo)</span>'}${x.sure ? '' : `<br><span class="mut">Revisar${x.note ? ': ' + esc(x.note) : ''}</span>`}</label><input id="${k}q${i}" inputmode="decimal" value="${nf(x.qty, 2)}" aria-label="Cantidad de ${esc(x.name)}"><span class="mut">${esc(un(x.qty, x.unit))}</span></div>`;
 function manual() { if (!S.F) return; const R = S.F.rows.filter(r => r.p.place === S.scanPlace && r.state !== 'off').sort((a, b) => b.n - a.n || a.p.name.localeCompare(b.p.name)); S.review = { manual: true, place: S.scanPlace, miss: [], items: R.map(r => ({ id: r.id, name: r.p.name, unit: r.p.unit, place: r.p.place, qty: Math.round(r.stock * 10) / 10, sure: true, on: false })) }; vRev(); $('clr').hidden = false; }
@@ -174,7 +178,7 @@ async function saveScan() {
   for (const x of R.miss.filter(x => x.on)) m.set(x.id, { ...x, qty: 0 });
   for (const x of m.values()) { const p = x.id ? S.products.find(p => p.id === x.id) : await newProduct(x.name, x.place, x.unit); p && await addCheck(p, x.qty, 'foto') ? n++ : bad++; }
   busy = false; if (bad) { $('rsave').disabled = false; return; }
-  S.review = null; S.files = []; thumbs(); vRev(); toast(`Stock actualizado: ${n} productos`); location.hash = 'stock';
+  S.review = null; S.files = []; $('scanmsg').textContent = ''; thumbs(); vRev(); toast(`Stock actualizado: ${n} productos`); location.hash = 'stock';
 }
 
 // ---------- compras: boletas de Jumbo en PDF ----------
@@ -349,6 +353,7 @@ function listen() {
 $('mic').onclick = listen; $('vz-ok').onclick = () => finish(); $('vz-no').onclick = () => finish(true); $('vz-x').onclick = () => $('voz').hidden = true;
 $('vz-u').onclick = async () => { const u = undo; undo = null; if (!u) return; $('voz').hidden = true; let ok = true; for (const [k, v] of u) ok = await save(() => v ? db.doc('list/' + k).set(v) : db.doc('list/' + k).delete()) && ok; if (ok) toast('Deshecho'); };
 $('q').oninput = () => S.F && vStock();
+$('cam').onclick = e => { if (!sample) { e.preventDefault(); needKey(); } };
 $('cam').onchange = e => { const f = [...e.target.files]; e.target.value = ''; $('scanmsg').textContent = 'Preparando…'; pick(f); };
 $('pdfs').onchange = e => { const f = [...e.target.files]; e.target.value = ''; importBoletas(f); };
 $('shots').onchange = e => { S.shots = [...e.target.files]; $('shotn').textContent = S.shots.length + (S.shots.length === 1 ? ' elegida' : ' elegidas'); };
