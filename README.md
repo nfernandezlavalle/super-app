@@ -13,12 +13,12 @@ Después funciona sin internet, salvo el reconocimiento de fotos.
 
 - **Lista:** agregar por texto o voz, cambiar cantidades, y sugerencias según la duración promedio de cada producto.
 - **Stock:** cuánto queda y para cuántos días.
-- **Escanear:** conteo a mano o, con una clave propia de la API de Claude, reconocimiento desde fotos o video.
+- **Escanear:** reconocimiento desde fotos o video, con Gemini para quien entra con la cuenta de la casa o con una clave propia de la API de Claude. Sin ninguna de las dos, conteo a mano.
 - **Compras:** importa las boletas PDF de Jumbo Chile, o el texto de cualquier otro pedido.
 
 ## Privacidad
 
-Los datos quedan en el teléfono de cada persona y este repositorio no contiene datos de nadie. Hay tres excepciones, todas opcionales: la cuenta de la casa guarda los datos en Firebase (Google) para compartirlos; las fotos y los textos que se analizan con la clave propia van a la API de Anthropic, y el dictado puede usar el servicio de voz del navegador.
+Los datos quedan en el teléfono de cada persona y este repositorio no contiene datos de nadie. Hay tres excepciones, todas opcionales: la cuenta de la casa guarda los datos en Firebase (Google) para compartirlos; las fotos y los textos que se analizan van a Google (Gemini) o, con clave propia, a Anthropic; y el dictado puede usar el servicio de voz del navegador.
 
 Sin la cuenta, los teléfonos no se sincronizan entre sí. Para pasar los datos a otro, usá Ajustes → Copia de seguridad.
 

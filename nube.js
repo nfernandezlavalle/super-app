@@ -55,10 +55,32 @@
     else await window.Local.apply([...[...mine.keys()].filter(k => !far.has(k)).map(k => [k, null]), ...far]);
     ls.set('qf_casa', user.uid); return true;
   }
+  // Reconocimiento con Gemini (Firebase AI Logic), solo para quien entró con la cuenta de la casa: así nadie más gasta el cupo.
+  // Va en una conexión aparte para que App Check no toque la sincronización. La clave de reCAPTCHA es pública.
+  const RECAPTCHA = '6LdH7VUuAAAAAKN7Uq311YC3lxcPOealSbeZOljx', MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite']; let ia;
+  const b64 = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = no; r.readAsDataURL(b); });
+  async function json(prompt, o = {}) {
+    try { await load(); } catch { throw { code: 'offline' }; }
+    if (!ia) { const app = FB.initializeApp(CONFIG, 'ia'); FB.initializeAppCheck(app, { provider: new FB.ReCaptchaEnterpriseProvider(RECAPTCHA), isTokenAutoRefreshEnabled: false }); ia = FB.getAI(app, { backend: new FB.GoogleAIBackend() }); }
+    const parts = [{ text: prompt }]; for (const i of o.images || []) parts.push({ inlineData: { mimeType: i.type || 'image/jpeg', data: await b64(i) } });
+    let err; for (const model of MODELS) {
+      try {
+        const t = (await FB.getGenerativeModel(ia, { model, generationConfig: { responseMimeType: 'application/json' } }, { timeout: 90000 }).generateContent(parts)).response.text(), a = t.search(/[[{]/), z = Math.max(t.lastIndexOf(']'), t.lastIndexOf('}'));
+        try { return JSON.parse(t.slice(a, z + 1)); } catch { throw { code: 'invalid_json' }; }
+      } catch (e) {
+        console.warn('gemini', model, e?.code, e?.message); const s = e?.customErrorData?.status, m = String(e?.message || '');
+        err = { code: e?.code === 'invalid_json' ? 'invalid_json' : s === 429 ? 'rate_limited' : s === 401 || s === 403 || /app-?check|recaptcha/i.test(m) ? 'verificacion' : !navigator.onLine || (!s && /fetch|network/i.test(m)) ? 'offline' : 'upstream_error', message: m };
+        if (!(s === 429 || s === 404 || s >= 500)) break; // con cupo agotado o modelo caído prueba el liviano
+      }
+    }
+    throw err;
+  }
+  const iaChanged = () => dispatchEvent(new Event('qf-ia'));
   window.Nube = {
+    ia: { json, limits: async () => ({ images: { maxCount: 10 } }) },
     st, push, watch: f => { watchers.push(f); }, active: () => !!ls.get('qf_casa'),
-    async login(mail, pass, elegir) { await load(); const { user } = await FB.signInWithEmailAndPassword(auth, mail, pass); try { if (!await first(user, elegir)) { await FB.signOut(auth); return false; } } catch (e) { await FB.signOut(auth).catch(() => { }); throw e; } start(user); return true; },
-    async logout() { stop(); ls.set('qf_casa', null); st.user = null; tell(''); await FB.signOut(auth); },
+    async login(mail, pass, elegir) { await load(); const { user } = await FB.signInWithEmailAndPassword(auth, mail, pass); try { if (!await first(user, elegir)) { await FB.signOut(auth); return false; } } catch (e) { await FB.signOut(auth).catch(() => { }); throw e; } start(user); iaChanged(); return true; },
+    async logout() { stop(); ls.set('qf_casa', null); st.user = null; tell(''); iaChanged(); await FB.signOut(auth); },
     async boot() { if (!ls.get('qf_casa')) return; await window.Local.ready; tell('Conectando…'); try { await load(); } catch { return tell('Sin conexión'); } FB.onAuthStateChanged(auth, u => { if (u && u.uid === ls.get('qf_casa')) { if (!st.live) start(u); } else if (!u && ls.get('qf_casa')) { stop(); st.user = null; tell('Volvé a entrar con la clave en Ajustes para sincronizar.'); } }); }
   };
   window.Nube.boot();

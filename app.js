@@ -81,7 +81,7 @@ function vStock() {
 function vCompras() {
   const U = Object.values(S.F.unknown), opt = [...S.products].sort((a, b) => a.name.localeCompare(b.name)).map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
   const nd = S.meta.noDetail || [], ix = M.skuIndex(S.products), nm = Object.fromEntries(S.products.map(p => [p.id, p.name]));
-  $('d-compras').innerHTML = (U.length ? `<h2>Productos nuevos por ordenar</h2>${sample ? '<button class="y" id="auto">Ordenar con Claude</button>' : ''}` + U.slice(0, 40).map(i => `<div class="it n"><b>${esc(i[1])}</b><select data-map="${esc(i[0])}" data-n="${esc(i[1])}" aria-label="Producto de ${esc(i[1])}"><option value="">Elegir…</option><option value="+">Crear producto</option>${opt}</select></div>`).join('') : '') +
+  $('d-compras').innerHTML = (U.length ? `<h2>Productos nuevos por ordenar</h2>${sample ? '<button class="y" id="auto">Ordenar automáticamente</button>' : ''}` + U.slice(0, 40).map(i => `<div class="it n"><b>${esc(i[1])}</b><select data-map="${esc(i[0])}" data-n="${esc(i[1])}" aria-label="Producto de ${esc(i[1])}"><option value="">Elegir…</option><option value="+">Crear producto</option>${opt}</select></div>`).join('') : '') +
     `<h2>${S.orders.length} compras leídas</h2>` + (nd.length ? `<p class="mut">Jumbo no adjuntó la boleta en ${nd.length === 1 ? 'el pedido' : 'los pedidos'} del ${nd.map(x => dstr(M.dayN(x.date))).join(' y ')}: esos productos no están contados.</p>` : '') +
     [...S.orders].sort((a, b) => b.date < a.date ? -1 : 1).map(o => `<details><summary>${dstr(M.dayN(o.date))} · ${esc({ jumbo: 'Jumbo', lista: 'Lista' }[o.src] || o.store || 'Otra')}${o.total ? ' · ' + money(o.total) : ''} · ${(o.items || []).length} productos</summary>${(o.items || []).map(i => `<div class="row" style="justify-content:space-between;padding:4px 0"><span class="g">${icon(ix[i[0]]?.[0], nm[ix[i[0]]?.[0]] || i[1])} ${esc(nm[ix[i[0]]?.[0]] || i[1])}<br><span class="mut">${esc(i[1])}</span></span><span>${nf(+i[2], 2)} ${esc(i[3])}</span></div>`).join('')}${o.src !== 'jumbo' ? `<button data-odel="${esc(o.id)}">Borrar compra</button>` : ''}</details>`).join('');
 }
@@ -138,7 +138,7 @@ async function frames(f, max) {
 async function maxImg() { try { return (await sample.limits()).images?.maxCount || 0; } catch { return 0; } }
 function needKey() { // sin clave no hay reconocimiento: se dice antes de sacar la foto y queda en pantalla
   const m = $('scanmsg'), mk = (t, c, f) => { const b = document.createElement('button'); b.type = 'button'; b.className = c; b.textContent = t; b.onclick = f; return b; }, d = document.createElement('div'); d.className = 'row'; d.style.marginTop = '8px';
-  d.append(mk('Contar a mano', 'p', () => { m.textContent = ''; manual(); $('d-rev').scrollIntoView({ block: 'start' }); }), mk('Cargar clave', 's', () => $('cfg').click())); m.textContent = 'La app todavía no puede reconocer fotos en este teléfono: falta cargar una clave de Claude. Mientras tanto podés contar a mano.'; m.append(d); m.scrollIntoView({ block: 'center' });
+  d.append(mk('Contar a mano', 'p', () => { m.textContent = ''; manual(); $('d-rev').scrollIntoView({ block: 'start' }); }), mk('Ir a Ajustes', 's', () => $('cfg').click())); m.textContent = 'La app todavía no puede reconocer fotos en este teléfono: entrá con la cuenta de la casa en Ajustes. Mientras tanto podés contar a mano.'; m.append(d); m.scrollIntoView({ block: 'center' });
 }
 async function pick(files) {
   if (!sample) return needKey();
@@ -149,10 +149,10 @@ async function pick(files) {
 }
 let urls = []; function thumbs() { urls.forEach(URL.revokeObjectURL); urls = S.files.map(f => URL.createObjectURL(f)); $('th').innerHTML = urls.map((u, i) => `<img src="${u}" alt="Imagen ${i + 1}">`).join(''); $('go').hidden = !S.files.length; $('clr').hidden = !S.files.length && !S.review; }
 const catalog = () => S.products.filter(p => !p.off).map(p => `${p.id} | ${p.name} | ${p.unit} | ${PL[p.place]}`).join('\n');
-const errTxt = e => ({ clave: 'La clave de Claude no es válida. Revisala en Ajustes.', offline: 'Sin conexión a internet.', modelo: 'Esa clave no tiene acceso al modelo. Revisala en Ajustes.', not_granted: 'No diste permiso para usar Claude en esta app.', rate_limited: 'Llegaste al límite de uso de Claude por ahora. Probá más tarde.', images_unavailable: 'Esta vista no permite enviar imágenes.', image_rejected: 'No pude leer alguna imagen. Probá con otra.', session_expired: 'Volvé a iniciar sesión en Claude.' }[e?.code] || 'No salió esta vez. Probá de nuevo.');
+const errTxt = e => ({ verificacion: 'Google no pudo verificar la app, así que no analizó la foto. Mandale una captura de este mensaje a quien la mantiene. Detalle: ' + String(e?.message || '').slice(0, 160), clave: 'La clave de Claude no es válida. Revisala en Ajustes.', offline: 'Sin conexión a internet.', modelo: 'Esa clave no tiene acceso al modelo. Revisala en Ajustes.', not_granted: 'No diste permiso para usar Claude en esta app.', rate_limited: 'Se alcanzó el límite de uso por ahora. Probá más tarde.', images_unavailable: 'Esta vista no permite enviar imágenes.', image_rejected: 'No pude leer alguna imagen. Probá con otra.', session_expired: 'Volvé a iniciar sesión en Claude.' }[e?.code] || 'No salió esta vez. Probá de nuevo.' + (e?.message ? ' Detalle: ' + String(e.message).slice(0, 160) : ''));
 const clean = a => (Array.isArray(a) ? a : []).map(x => { const p = S.products.find(p => p.id === x.id); return { id: p ? p.id : '', name: p ? p.name : String(x.name || '').slice(0, 60), unit: p ? p.unit : UN.includes(x.unit) ? x.unit : 'un', place: PL[x.place] ? x.place : S.scanPlace, qty: Math.max(0, Math.round((+x.qty || 0) * 100) / 100), sure: x.sure !== false, note: String(x.note || '').slice(0, 90), on: true }; }).filter(x => x.name);
 async function scan() {
-  if (busy || !S.F) return; busy = true; $('go').disabled = true; $('scanmsg').textContent = 'Claude está mirando las imágenes. Puede tardar un minuto…';
+  if (busy || !S.F) return; busy = true; $('go').disabled = true; $('scanmsg').textContent = 'Mirando las imágenes. Puede tardar un minuto…';
   try {
     const r = await sample.json(`Estas ${S.files.length} imágenes muestran "${PL[S.scanPlace]}" de una casa en Santiago de Chile (si son cuadros de un video, el mismo producto se repite: contalo una sola vez). Hacé el inventario de alimentos y artículos del hogar visibles.
 Catálogo de la casa (id | nombre | unidad | lugar habitual):
@@ -205,7 +205,7 @@ async function importBoletas(files) {
   say([add && `Sumé ${add} ${add === 1 ? 'compra' : 'compras'}.`, dup && `${dup} ya ${dup === 1 ? 'estaba' : 'estaban'}.`, bad && `No pude leer ${bad}: tiene que ser la boleta en PDF de Jumbo, no el ticket de cambio.`].filter(Boolean).join(' '));
 }
 async function classify() {
-  const U = Object.values(S.F.unknown).slice(0, 80); if (!sample || !U.length || busy) return; busy = true; $('syncmsg').textContent = 'Claude está ordenando los productos nuevos…';
+  const U = Object.values(S.F.unknown).slice(0, 80); if (!sample || !U.length || busy) return; busy = true; $('syncmsg').textContent = 'Ordenando los productos nuevos…';
   try {
     const r = await sample.json(`Asociá cada línea de boleta de supermercado chileno (nombre abreviado) con un producto del catálogo de la casa, o creá uno nuevo genérico.
 Catálogo (id | nombre | unidad | lugar):
@@ -225,7 +225,7 @@ const mapSku = async (p, sku, f) => { const skus = { ...(S.products.find(x => x.
 async function readOther() {
   const t = $('otx').value.trim(); if (busy || !S.F) return; if (!t && !S.shots.length) return $('omsg').textContent = 'Elegí una captura o pegá el texto del pedido.';
   if (!sample) {
-    if (S.shots.length && !t) return $('omsg').textContent = 'Para leer capturas cargá tu clave de Claude en Ajustes, o pegá el texto del pedido.';
+    if (S.shots.length && !t) return $('omsg').textContent = 'Para leer capturas entrá con la cuenta de la casa en Ajustes, o pegá el texto del pedido.';
     const got = {}; for (const l of t.split('\n')) { const x = l.replace(/\$\s?[\d.]+/g, '').replace(/^\s*(\d+)\s*x\s*/i, '$1 ').trim(); if (x) for (const i of window.Dictado.parse(x, S.products).items) { const p = S.products.find(p => p.id === i.id), k = i.id || i.name, q = i.qty || (p ? M.step(p) : 1); got[k] ? got[k].qty += q : got[k] = { ...i, qty: q, sure: !!p, note: p ? '' : 'producto nuevo', place: 'despensa' }; } }
     const items = clean(Object.values(got)); S.imp = items.length ? { store: 'Otra', date: iso(nowD()), total: 0, items } : null; $('omsg').textContent = items.length ? '' : 'No encontré productos.'; return vImp();
   }
@@ -376,6 +376,7 @@ h?.snapshot?.(keep); h?.ready ? h.ready(start) : start(h?.data);
   use('dictation').then(d => { if (!(dict = d)) return;
     d.onPartial(e => { if (mic.on) { mic.live = e.text; hear(); } }); d.onFinal(e => { if (mic.on) { mic.done += e.text; mic.live = ''; hear(); } });
     d.onState(e => { if (e.state === 'listening') hear(); else if (e.state === 'idle' && mic.on && !mic.end && !['not_granted', 'dismissed', 'unavailable', 'rate_limited', 'upstream_error'].includes(e.reason)) closeMic(); else if (e.state === 'idle' && mic.on && !mic.end && heard()) closeMic(); }); });
+  addEventListener('qf-ia', () => use('sample').then(x => { sample = x; if (x) $('scanmsg').textContent = ''; S.F && render(); }));
   use('sample').then(x => { sample = x; S.F && render(); }); db = await use('db');
   if (!db) { loadErr = 'No pude abrir los datos en este navegador. Si estás en modo privado, abrila en una ventana normal.'; return render(); }
   const t = setTimeout(() => { loadErr = 'Está tardando en conectar. Seguí esperando o volvé a abrirla.'; render(); }, 10000);

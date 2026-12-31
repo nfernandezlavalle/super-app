@@ -37,7 +37,11 @@
     try { return JSON.parse(t.slice(a, z + 1)); } catch { throw { code: 'invalid_json' }; }
   }
   const sample = { json, limits: async () => ({ images: { maxCount: 10 } }) };
-  window.claude = { use: async n => n === 'db' ? ready : n === 'sample' && getKey() ? sample : null };
+  window.claude = { use: async n => {
+    if (n === 'db') return ready; if (n !== 'sample') return null; if (getKey()) return sample; // con clave propia usa Claude; con la cuenta de la casa, Gemini
+    if (document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r, { once: true }));
+    return window.Nube?.active() ? window.Nube.ia : null;
+  } };
 
   window.Local = {
     ready, apply, all: () => mem, getKey, setKey: k => { try { k ? localStorage.setItem('qf_clave', k) : localStorage.removeItem('qf_clave'); return true; } catch { return false; } },
